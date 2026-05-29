@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Книги">
+<title>Книги</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f0;--bg3:#efefea;
+  --text:#1a1a1a;--text2:#6b6b6b;--text3:#aaaaaa;
+  --border:rgba(0,0,0,0.1);--border2:rgba(0,0,0,0.2);
+  --radius-md:10px;--radius-lg:14px;--radius-xl:22px;
+  --green:#1D9E75;--green-light:#E1F5EE;--green-border:#5DCAA5;--green-dark:#0F6E56;
+  --red:#E24B4A;--red-light:#FCEBEB;
+  --font:-apple-system,'SF Pro Text','Helvetica Neue',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1c1c1e;--bg2:#2c2c2e;--bg3:#000000;
+    --text:#f2f2f7;--text2:#aeaeb2;--text3:#636366;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --green-light:#0a3326;--green-border:#1D9E75;--green-dark:#5DCAA5;
+    --red-light:#3a1010;
+  }
+}
+html,body{height:100%;background:var(--bg3);font-family:var(--font);overflow:hidden}
+.screen{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg3)}
+.app{max-width:430px;margin:0 auto;padding:1rem 1rem calc(env(safe-area-inset-bottom,0px) + 24px)}
+
+/* HEADER */
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;padding-top:env(safe-area-inset-top,0.75rem)}
+.header-title{font-size:26px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.add-icon-btn{width:36px;height:36px;border-radius:50%;background:var(--green);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0}
+.add-icon-btn i{font-size:20px}
+
+/* STATS */
+.stats-row{display:flex;gap:10px;margin-bottom:1.25rem}
+.stat-card{flex:1;background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px}
+.stat-val{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-0.5px}
+.stat-label{font-size:11px;color:var(--text3);margin-top:2px}
+.stat-card.green .stat-val{color:var(--green)}
+
+/* SHELF */
+.shelf-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px 14px 10px;margin-bottom:1.25rem}
+.shelf-row{display:flex;gap:5px;flex-wrap:wrap;padding-bottom:10px;border-bottom:4px solid var(--border2);margin-bottom:8px;min-height:30px}
+.book-spine{width:24px;height:72px;border-radius:3px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;flex-shrink:0;position:relative;cursor:pointer}
+.book-spine span{font-size:7.5px;font-weight:500;writing-mode:vertical-rl;transform:rotate(180deg);overflow:hidden;max-height:54px;color:rgba(255,255,255,0.85);letter-spacing:.3px}
+.book-spine.read::after{content:'';position:absolute;top:4px;right:3px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.75)}
+.shelf-empty{font-size:12px;color:var(--text3);padding:8px 0}
+.shelf-footer{display:flex;justify-content:space-between;align-items:center}
+.shelf-count{font-size:12px;color:var(--text2)}
+
+/* BOOK LIST */
+.books-list{display:flex;flex-direction:column;gap:8px}
+.book-card{display:flex;align-items:center;gap:0;border-radius:var(--radius-lg);overflow:hidden;border:0.5px solid var(--border);background:var(--bg);transition:border-color .2s}
+.book-card.read{border-color:var(--green-border);background:var(--green-light)}
+.book-bar{width:5px;flex-shrink:0;align-self:stretch}
+.book-body{flex:1;padding:11px 12px;min-width:0;cursor:pointer}
+.book-title{font-size:14px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-card.read .book-title{color:var(--green-dark)}
+.book-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.book-card.read .book-meta{color:var(--green)}
+.book-check{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .2s;margin-right:10px}
+.book-check i{font-size:14px;color:var(--bg);opacity:0;transition:opacity .2s}
+.book-card.read .book-check{background:var(--green);border-color:var(--green)}
+.book-card.read .book-check i{opacity:1}
+.book-del{width:28px;height:28px;border-radius:50%;border:0.5px solid var(--border);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;color:var(--text3);margin-right:8px}
+
+.empty-state{text-align:center;padding:3rem 1rem;color:var(--text3)}
+.empty-state i{font-size:48px;margin-bottom:12px;display:block;opacity:.4}
+.empty-state p{font-size:14px;line-height:1.5}
+
+/* OVERLAY / MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:flex-end;justify-content:center;z-index:200}
+.overlay.open{display:flex}
+.modal{background:var(--bg);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px}
+.modal-handle{width:36px;height:4px;background:var(--border2);border-radius:99px;margin:0 auto -4px}
+.modal-title{font-size:17px;font-weight:600;color:var(--text)}
+.modal-input{width:100%;padding:12px 14px;border:0.5px solid var(--border2);border-radius:var(--radius-md);font-size:16px;background:var(--bg);color:var(--text);font-family:var(--font);outline:none;-webkit-appearance:none}
+.modal-input:focus{border-color:var(--green)}
+.color-row{display:flex;gap:8px;flex-wrap:wrap}
+.color-opt{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0}
+.color-opt.sel{border-color:var(--text);transform:scale(1.15)}
+.modal-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-cancel{padding:14px;border-radius:var(--radius-md);border:0.5px solid var(--border2);background:transparent;font-size:15px;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.btn-save{padding:14px;border-radius:var(--radius-md);border:none;background:var(--green);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+
+/* DATE MODAL */
+.date-modal{background:var(--bg);border-radius:var(--radius-xl) var(--radius-xl) 0 0;padding:1.25rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom,0px));width:100%;max-width:430px;display:flex;flex-direction:column;gap:14px}
+.date-book-title{font-size:15px;font-weight:500;color:var(--text);text-align:center}
+
+/* CONFIRM */
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;z-index:300;padding:1.5rem}
+.confirm-overlay.open{display:flex}
+.confirm-box{background:var(--bg);border-radius:var(--radius-xl);padding:1.5rem 1.25rem 1.25rem;width:100%;max-width:300px;text-align:center;display:flex;flex-direction:column;gap:14px}
+.confirm-text{font-size:15px;color:var(--text);line-height:1.45}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-no{padding:13px;border-radius:var(--radius-md);border:0.5px solid var(--border2);background:transparent;font-size:15px;color:var(--text2);cursor:pointer;font-family:var(--font)}
+.confirm-yes{padding:13px;border-radius:var(--radius-md);border:none;background:var(--red);color:#fff;font-size:15px;font-weight:600;cursor:pointer;font-family:var(--font)}
+</style>
+</head>
+<body>
+
+<div class="screen">
+  <div class="app">
+    <div class="header">
+      <div class="header-title">Книги <span style="font-size:16px;font-weight:400;color:var(--text3)" id="year-label"></span></div>
+      <button class="add-icon-btn" onclick="openAddModal()"><i class="ti ti-plus"></i></button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card green">
+        <div class="stat-val" id="stat-read">0</div>
+        <div class="stat-label">прочитано</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-total">0</div>
+        <div class="stat-label">всего в списке</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-left">0</div>
+        <div class="stat-label">осталось</div>
+      </div>
+    </div>
+
+    <div class="shelf-card">
+      <div class="shelf-row" id="shelf-row">
+        <span class="shelf-empty">Добавь первую книгу →</span>
+      </div>
+      <div class="shelf-footer">
+        <span class="shelf-count" id="shelf-count"></span>
+      </div>
+    </div>
+
+    <div class="books-list" id="books-list"></div>
+
+    <div class="empty-state" id="empty-state" style="display:none">
+      <i class="ti ti-books"></i>
+      <p>Список пуст.<br>Нажми «+» чтобы добавить первую книгу.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ADD MODAL -->
+<div class="overlay" id="add-overlay" onclick="handleAddOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Новая книга</div>
+    <input class="modal-input" id="book-title-input" placeholder="Название книги" maxlength="60" autocomplete="off" autocorrect="off"/>
+    <input class="modal-input" id="book-author-input" placeholder="Автор (необязательно)" maxlength="40" autocomplete="off" autocorrect="off"/>
+    <div class="color-row" id="color-row"></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeAddModal()">Отмена</button>
+      <button class="btn-save" onclick="saveBook()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<!-- DATE MODAL -->
+<div class="overlay" id="date-overlay" onclick="handleDateOverlayClick(event)">
+  <div class="date-modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Дата прочтения</div>
+    <div class="date-book-title" id="date-book-title"></div>
+    <input class="modal-input" id="date-input" type="date"/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeDateModal()">Отмена</button>
+      <button class="btn-save" onclick="confirmDate()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRM DELETE -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <div class="confirm-text">Удалить книгу из списка?</div>
+    <div class="confirm-actions">
+      <button class="confirm-no" onclick="closeConfirm(false)">Отмена</button>
+      <button class="confirm-yes" onclick="closeConfirm(true)">Удалить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#534AB7','#1D9E75','#D85A30','#D4537E','#BA7517','#378ADD','#639922','#7F77DD','#993C1D','#185FA5','#854F0B','#3B6D11'];
+let selectedColor = COLORS[0];
+let pendingDateId = null;
+let confirmCallback = null;
+
+function storeGet(k,d){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):d;}catch(e){return d;}}
+function storeSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+
+let books = storeGet('bl_books', []);
+
+function localDateStr(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function formatDate(str){
+  if(!str) return '';
+  const [y,m,d] = str.split('-');
+  const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  return d+' '+months[parseInt(m)-1]+' '+y;
+}
+
+function persist(){ storeSet('bl_books', books); }
+
+function init(){
+  document.getElementById('year-label').textContent = new Date().getFullYear();
+  renderColors();
+  render();
+}
+
+function renderColors(){
+  const row = document.getElementById('color-row');
+  row.innerHTML = '';
+  COLORS.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'color-opt' + (c===selectedColor?' sel':'');
+    d.style.background = c;
+    d.onclick = () => { selectedColor=c; renderColors(); };
+    row.appendChild(d);
+  });
+}
+
+function render(){
+  const read = books.filter(b=>b.read).length;
+  const total = books.length;
+  document.getElementById('stat-read').textContent = read;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('stat-left').textContent = total - read;
+
+  // shelf
+  const shelf = document.getElementById('shelf-row');
+  shelf.innerHTML = '';
+  if(total === 0){
+    shelf.innerHTML = '<span class="shelf-empty">Добавь первую книгу →</span>';
+  } else {
+    books.forEach(b => {
+      const el = document.createElement('div');
+      el.className = 'book-spine' + (b.read?' read':'');
+      el.style.background = b.color;
+      el.innerHTML = '<span>'+escHtml(b.title)+'</span>';
+      el.onclick = () => toggleRead(b.id);
+      shelf.appendChild(el);
+    });
+  }
+  document.getElementById('shelf-count').textContent = total ? read+' из '+total+' прочитано' : '';
+
+  // list
+  const list = document.getElementById('books-list');
+  list.innerHTML = '';
+  const emptyState = document.getElementById('empty-state');
+  if(total === 0){
+    emptyState.style.display = '';
+  } else {
+    emptyState.style.display = 'none';
+    books.forEach(b => {
+      const card = document.createElement('div');
+      card.className = 'book-card' + (b.read?' read':'');
+
+      const bar = document.createElement('div');
+      bar.className = 'book-bar';
+      bar.style.background = b.color;
+
+      const body = document.createElement('div');
+      body.className = 'book-body';
+      const meta = b.read && b.date ? 'прочитано '+formatDate(b.date) : (b.author || '');
+      body.innerHTML = '<div class="book-title">'+escHtml(b.title)+'</div>'
+        +'<div class="book-meta">'+escHtml(meta)+'</div>';
+      body.onclick = () => toggleRead(b.id);
+
+      const check = document.createElement('div');
+      check.className = 'book-check';
+      check.innerHTML = '<i class="ti ti-check"></i>';
+      check.onclick = () => toggleRead(b.id);
+
+      const del = document.createElement('button');
+      del.className = 'book-del';
+      del.innerHTML = '<i class="ti ti-trash" style="font-size:14px"></i>';
+      del.onclick = e => { e.stopPropagation(); askDelete(b.id); };
+
+      card.appendChild(bar);
+      card.appendChild(body);
+      card.appendChild(check);
+      card.appendChild(del);
+      list.appendChild(card);
+    });
+  }
+}
+
+function toggleRead(id){
+  const b = books.find(b=>b.id===id);
+  if(!b) return;
+  if(!b.read){
+    // mark as read → ask date
+    pendingDateId = id;
+    document.getElementById('date-book-title').textContent = b.title;
+    document.getElementById('date-input').value = localDateStr();
+    document.getElementById('date-overlay').classList.add('open');
+  } else {
+    b.read = false;
+    b.date = null;
+    persist();
+    render();
+  }
+}
+
+function confirmDate(){
+  const b = books.find(b=>b.id===pendingDateId);
+  if(b){
+    b.read = true;
+    b.date = document.getElementById('date-input').value || localDateStr();
+    persist();
+    render();
+  }
+  closeDateModal();
+}
+
+function closeDateModal(){
+  document.getElementById('date-overlay').classList.remove('open');
+  pendingDateId = null;
+}
+
+function handleDateOverlayClick(e){
+  if(e.target===document.getElementById('date-overlay')) closeDateModal();
+}
+
+// ADD MODAL
+function openAddModal(){
+  selectedColor = COLORS[books.length % COLORS.length];
+  renderColors();
+  document.getElementById('book-title-input').value = '';
+  document.getElementById('book-author-input').value = '';
+  document.getElementById('add-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('book-title-input').focus(), 200);
+}
+
+function closeAddModal(){
+  document.getElementById('add-overlay').classList.remove('open');
+}
+
+function handleAddOverlayClick(e){
+  if(e.target===document.getElementById('add-overlay')) closeAddModal();
+}
+
+function saveBook(){
+  const title = document.getElementById('book-title-input').value.trim();
+  if(!title) return;
+  const author = document.getElementById('book-author-input').value.trim();
+  books.push({id:Date.now(), title, author, color:selectedColor, read:false, date:null});
+  persist();
+  closeAddModal();
+  render();
+}
+
+// DELETE
+function askDelete(id){
+  confirmCallback = yes => {
+    if(yes){ books = books.filter(b=>b.id!==id); persist(); render(); }
+  };
+  document.getElementById('confirm-overlay').classList.add('open');
+}
+function closeConfirm(yes){
+  document.getElementById('confirm-overlay').classList.remove('open');
+  if(confirmCallback) confirmCallback(yes);
+  confirmCallback = null;
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+init();
+</script>
+</body>
+</html>
